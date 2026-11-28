@@ -15,7 +15,7 @@
 // @ts-check
 
 // Keywords an event can be named, with on(name).
-const KEYWORDS = ['use', 'machine', 'state', 'action', 'guard', 'assign', 'invoke', 'delay', 'spawn', 'send'];
+const KEYWORDS = ['use', 'machine', 'state', 'action', 'guard', 'assign', 'invoke', 'delay', 'spawn', 'send', 'view'];
 
 const commaSep = rule => optional(seq(rule, repeat(seq(',', rule)), optional(',')));
 
@@ -50,6 +50,7 @@ module.exports = grammar({
       $.event_declaration,
       $.input_declaration,
       $.state_declaration,
+      $.view,
     )), '}'),
 
     // event name, event name(Type)
@@ -72,6 +73,7 @@ module.exports = grammar({
       $.immediate_transition,
       $.invoke,
       $.machine_declaration,
+      $.view,
     )), '}'),
 
     // invoke(fetchUser) { done => loaded }
@@ -175,6 +177,28 @@ module.exports = grammar({
     _value: $ => choice($.member, $._reference),
 
     _reference: $ => choice($.identifier, $.symbol),
+
+    // Views
+
+    // view { ... } in a machine, view(name) { ... } in a state.
+    view: $ => seq(
+      'view',
+      optional(seq('(', field('part', $.identifier), ')')),
+      '{',
+      optional(field('content', $.view_content)),
+      '}',
+    ),
+
+    // The markup, which editors highlight as HTML, with Lucy's values in it.
+    view_content: $ => repeat1(choice($.markup, $.view_value)),
+
+    markup: $ => /[^{}]+/,
+
+    // {key}, {part(name)}
+    view_value: $ => seq('{', choice(
+      field('key', alias($.identifier, $.key)),
+      seq('part', '(', field('part', $.identifier), ')'),
+    ), '}'),
 
     // Tokens
 

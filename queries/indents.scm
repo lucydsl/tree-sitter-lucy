@@ -5,6 +5,7 @@
   (spawn_body)
   (import_list)
   (transition_block)
+  (view)
 ] @indent
 
 "}" @outdent

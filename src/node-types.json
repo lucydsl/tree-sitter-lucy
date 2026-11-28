@@ -391,6 +391,10 @@
         {
           "type": "state_declaration",
           "named": true
+        },
+        {
+          "type": "view",
+          "named": true
         }
       ]
     }
@@ -701,6 +705,10 @@
         {
           "type": "transition",
           "named": true
+        },
+        {
+          "type": "view",
+          "named": true
         }
       ]
     }
@@ -909,6 +917,77 @@
     }
   },
   {
+    "type": "view",
+    "named": true,
+    "fields": {
+      "content": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "view_content",
+            "named": true
+          }
+        ]
+      },
+      "part": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "view_content",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "markup",
+          "named": true
+        },
+        {
+          "type": "view_value",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "view_value",
+    "named": true,
+    "fields": {
+      "key": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "key",
+            "named": true
+          }
+        ]
+      },
+      "part": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "\"",
     "named": false
   },
@@ -1006,11 +1085,19 @@
     "named": false
   },
   {
+    "type": "markup",
+    "named": true
+  },
+  {
     "type": "number",
     "named": true
   },
   {
     "type": "on",
+    "named": false
+  },
+  {
+    "type": "part",
     "named": false
   },
   {
@@ -1043,6 +1130,10 @@
   },
   {
     "type": "use",
+    "named": false
+  },
+  {
+    "type": "view",
     "named": false
   },
   {

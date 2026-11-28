@@ -16,6 +16,7 @@
   "final"
   "event"
   "input"
+  "view"
 ] @keyword
 
 (action_declaration "action" @keyword)
@@ -42,6 +43,7 @@
   "invoke"
   "delay"
   "on"
+  "part"
 ] @function.builtin
 
 ; Transitions: the event, and a target state, the last step.
@@ -56,8 +58,12 @@
 (member object: (identifier) @variable.builtin)
 (property) @variable.other.member
 (key) @variable.other.member
+(view part: (identifier) @type)
 
 (identifier) @variable
+
+; View values: {key}, {part(name)}
+(view_value ["{" "}"] @punctuation.special)
 
 "=>" @operator
 "=" @operator
