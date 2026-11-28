@@ -1,0 +1,18 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24.x
+    - run: npm ci
+    # Generates the parser and runs the corpus. The generated parser is
+    # committed, for editors that build it from the repo, so check it's
+    # up to date.
+    - run: npm test
+    - run: git diff --exit-code src

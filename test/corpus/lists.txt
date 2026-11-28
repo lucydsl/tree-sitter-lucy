@@ -1,0 +1,140 @@
+==================================================
+Appending a spawn to a list, and removing from it
+==================================================
+
+machine todoList {
+  initial state ready {
+    add => append(todos, spawn(todoItem) {
+      title = event.data
+    }) => ready
+    plain => append(todos, spawn(:todoItem)) => ready
+    removedTodo => remove(todos, event.data) => ready
+    drop => remove(todos, context.selected) => ready
+  }
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (append
+              (key)
+              (spawn
+                (identifier)
+                (spawn_body
+                  (spawn_input
+                    (key)
+                    (member
+                      (identifier)
+                      (property))))))
+            (identifier))
+          (transition
+            (event)
+            (append
+              (key)
+              (spawn
+                (symbol)))
+            (identifier))
+          (transition
+            (event)
+            (remove
+              (key)
+              (member
+                (identifier)
+                (property)))
+            (identifier))
+          (transition
+            (event)
+            (remove
+              (key)
+              (member
+                (identifier)
+                (property)))
+            (identifier)))))))
+
+==================================================
+In named actions and in @entry
+==================================================
+
+action addTodo = append(todos, spawn(todoItem))
+action drop = remove(todos, context.selected)
+
+state ready {
+  @entry => append(todos, spawn(todoItem))
+  @exit => remove(todos, context.selected)
+}
+
+---
+
+(program
+  (action_declaration
+    (identifier)
+    (append
+      (key)
+      (spawn
+        (identifier))))
+  (action_declaration
+    (identifier)
+    (remove
+      (key)
+      (member
+        (identifier)
+        (property))))
+  (state_declaration
+    (identifier)
+    (state_body
+      (transition
+        (lifecycle)
+        (append
+          (key)
+          (spawn
+            (identifier))))
+      (transition
+        (lifecycle)
+        (remove
+          (key)
+          (member
+            (identifier)
+            (property)))))))
+
+==================================================
+`remove` and `append` are still names of events
+==================================================
+
+machine todoItem {
+  initial state active {
+    remove => removed
+    append => send(list, remove) => active
+  }
+
+  state removed {}
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (identifier))
+          (transition
+            (event)
+            (send
+              (identifier)
+              (event))
+            (identifier))))
+      (state_declaration
+        (identifier)
+        (state_body)))))

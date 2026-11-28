@@ -1,0 +1,199 @@
+/**
+ * @file Lucy: a language for finite state machines
+ * @license BSD-2-Clause
+ *
+ * Follows the hand-written parser in liblucy (src/core/parser/), which is
+ * the authority on the syntax, by way of lezer-lucy's grammar.
+ *
+ * Lucy is line-based in one place: a line that starts with `=>` is an
+ * immediate transition, not more of the transition on the line before.
+ * The external scanner (src/scanner.c) makes that `=>` a token of its own,
+ * _immediate_arrow.
+ */
+
+/// <reference types="tree-sitter-cli/dsl" />
+// @ts-check
+
+// Keywords an event can be named, with on(name).
+const KEYWORDS = ['use', 'machine', 'state', 'action', 'guard', 'assign', 'invoke', 'delay', 'spawn', 'send'];
+
+const commaSep = rule => optional(seq(rule, repeat(seq(',', rule)), optional(',')));
+
+module.exports = grammar({
+  name: 'lucy',
+
+  extras: $ => [/\s/, $.comment],
+
+  externals: $ => [$._immediate_arrow],
+
+  word: $ => $.identifier,
+
+  rules: {
+    program: $ => repeat(choice(
+      $.use_declaration,
+      $.machine_declaration,
+      $.action_declaration,
+      $.guard_declaration,
+      $.state_declaration,
+    )),
+
+    // use './util.js' { save, load }
+    use_declaration: $ => seq('use', field('source', $.string), $.import_list),
+
+    import_list: $ => seq('{', commaSep($.identifier), '}'),
+
+    machine_declaration: $ => seq('machine', field('name', $.identifier), field('body', $.machine_body)),
+
+    machine_body: $ => seq('{', repeat(choice(
+      $.action_declaration,
+      $.guard_declaration,
+      $.event_declaration,
+      $.input_declaration,
+      $.state_declaration,
+    )), '}'),
+
+    // event name, event name(Type)
+    event_declaration: $ => seq('event', field('name', $.identifier), optional($._type_annotation)),
+
+    // input name, input name(Type)
+    input_declaration: $ => seq('input', field('name', $.identifier), optional($._type_annotation)),
+
+    _type_annotation: $ => seq('(', field('type', alias($.identifier, $.type)), ')'),
+
+    state_declaration: $ => seq(
+      optional(field('modifier', choice('initial', 'final'))),
+      'state',
+      field('name', $.identifier),
+      field('body', $.state_body),
+    ),
+
+    state_body: $ => seq('{', repeat(choice(
+      $.transition,
+      $.immediate_transition,
+      $.invoke,
+      $.machine_declaration,
+    )), '}'),
+
+    // invoke(fetchUser) { done => loaded }
+    invoke: $ => seq('invoke', '(', field('service', $._reference), ')', field('body', $.invoke_body)),
+
+    invoke_body: $ => seq('{', repeat(choice($.transition, $.spawn_input, $.spawn_symbol)), '}'),
+
+    // action name = ..., at the top or in a machine.
+    action_declaration: $ => seq('action', field('name', $.identifier), '=', field('value', choice(
+      $._reference,
+      $.assign,
+      $.send,
+      $.append,
+      $.remove,
+    ))),
+
+    guard_declaration: $ => seq('guard', field('name', $.identifier), '=', field('value', $._reference)),
+
+    // Transitions
+
+    // event => guard(:ok) => action(:save) => saved
+    transition: $ => prec.right(seq(
+      field('trigger', choice(
+        alias($.identifier, $.event),
+        $.on_event,
+        $.delay,
+        $.lifecycle,
+      )),
+      repeat1(seq('=>', $._step)),
+    )),
+
+    // A line that starts with =>, or a state's first transition when it is
+    // on the same line as the state's {.
+    immediate_transition: $ => prec.right(seq(
+      choice(alias($._immediate_arrow, '=>'), '=>'),
+      $._step,
+      repeat(seq('=>', $._step)),
+    )),
+
+    // on(delay): an event named like a keyword.
+    on_event: $ => seq('on', '(', field('name', alias(choice($.identifier, ...KEYWORDS), $.event)), ')'),
+
+    // @entry, @exit
+    lifecycle: $ => /@[a-zA-Z_$][a-zA-Z0-9_$]*/,
+
+    delay: $ => seq('delay', '(', field('time', choice($.number, $._reference)), ')'),
+
+    _step: $ => choice(
+      $.guard,
+      $.action,
+      $.assign,
+      $.send,
+      $.append,
+      $.remove,
+      $.identifier,
+      $.target,
+      $.transition_block,
+    ),
+
+    // go => { a => b }: steps that may span lines.
+    transition_block: $ => seq('{', $._step, repeat(seq('=>', $._step)), '}'),
+
+    // A nested state: red.walk
+    target: $ => seq($.identifier, repeat1(seq('.', $.identifier))),
+
+    guard: $ => seq('guard', '(', $._reference, ')'),
+
+    action: $ => seq('action', '(', $._reference, ')'),
+
+    // assign(key), assign(key, fn), assign(key, spawn(x))
+    assign: $ => seq('assign', '(', field('key', alias($.identifier, $.key)),
+      optional(seq(',', field('value', choice($._reference, $.spawn)))), ')'),
+
+    spawn: $ => seq('spawn', '(', field('target', $._reference), ')', optional(field('body', $.spawn_body))),
+
+    // What is given to what is spawned, one to a line.
+    spawn_body: $ => seq('{', repeat(choice($.spawn_input, $.spawn_symbol)), '}'),
+
+    // title = event.data
+    spawn_input: $ => seq(field('name', alias($.identifier, $.key)), '=', field('value', $._value)),
+
+    // :save = save
+    spawn_symbol: $ => seq(field('name', $.symbol), '=', field('value', $._reference)),
+
+    // append(todos, spawn(todoItem))
+    append: $ => seq('append', '(', field('key', alias($.identifier, $.key)), ',', $.spawn, ')'),
+
+    // remove(todos, event.data)
+    remove: $ => seq('remove', '(', field('key', alias($.identifier, $.key)), ',', $.member, ')'),
+
+    // send(actor, event), send(parent, removed, self)
+    send: $ => seq('send', '(',
+      field('actor', $.identifier), ',',
+      field('event', alias($.identifier, $.event)),
+      optional(seq(',', field('data', $._value))),
+      ')'),
+
+    // event.data, context.key
+    member: $ => seq(field('object', $.identifier), '.', field('property', alias($.identifier, $.property))),
+
+    _value: $ => choice($.member, $._reference),
+
+    _reference: $ => choice($.identifier, $.symbol),
+
+    // Tokens
+
+    identifier: $ => /[a-zA-Z_$¡-￿][a-zA-Z0-9_$¡-￿]*/,
+
+    symbol: $ => /:[a-zA-Z_$][a-zA-Z0-9_$]*/,
+
+    // 200, 2s, 1m
+    number: $ => /\d+[sm]*/,
+
+    string: $ => choice(
+      seq('"', optional(token.immediate(/([^"\\\n]|\\.)+/)), '"'),
+      seq('\'', optional(token.immediate(/([^'\\\n]|\\.)+/)), '\''),
+    ),
+
+    comment: $ => token(choice(
+      seq('//', /[^\n]*/),
+      seq('/*', /[^*]*\*+([^/*][^*]*\*+)*/, '/'),
+    )),
+  },
+});
+

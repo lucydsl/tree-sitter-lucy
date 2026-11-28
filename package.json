@@ -1,0 +1,31 @@
+{
+  "name": "tree-sitter-lucy",
+  "version": "0.1.0",
+  "description": "Lucy grammar for tree-sitter",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lucydsl/tree-sitter-lucy.git"
+  },
+  "license": "BSD-2-Clause",
+  "author": "Matthew Phillips",
+  "main": "bindings/node",
+  "keywords": [
+    "incremental",
+    "parsing",
+    "tree-sitter",
+    "lucy"
+  ],
+  "files": [
+    "grammar.js",
+    "tree-sitter.json",
+    "queries/*",
+    "src/**"
+  ],
+  "scripts": {
+    "generate": "tree-sitter generate",
+    "test": "tree-sitter generate && tree-sitter test"
+  },
+  "devDependencies": {
+    "tree-sitter-cli": "^0.27.2"
+  }
+}

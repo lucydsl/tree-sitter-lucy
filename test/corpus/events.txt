@@ -1,0 +1,90 @@
+==================================================
+An event without data
+==================================================
+
+machine light {
+  event go
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (event_declaration
+        (identifier)))))
+
+==================================================
+Events with types, beside states
+==================================================
+
+use './types' { User }
+
+machine session {
+  event login(User)
+  event rename(string)
+  event logout
+
+  initial state anonymous {
+    login => active
+  }
+
+  state active {
+    logout => anonymous
+  }
+}
+
+---
+
+(program
+  (use_declaration
+    (string)
+    (import_list
+      (identifier)))
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (event_declaration
+        (identifier)
+        (type))
+      (event_declaration
+        (identifier)
+        (type))
+      (event_declaration
+        (identifier))
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (identifier))))
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (identifier)))))))
+
+==================================================
+`event` is still an event's name in a state
+==================================================
+
+machine inbox {
+  initial state idle {
+    event => idle
+  }
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (identifier)))))))

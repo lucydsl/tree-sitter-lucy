@@ -1,0 +1,373 @@
+==================================================
+States at the top level, an initial and a final one
+==================================================
+
+initial state idle {
+  go => done
+}
+
+final state done {}
+
+---
+
+(program
+  (state_declaration
+    (identifier)
+    (state_body
+      (transition
+        (event)
+        (identifier))))
+  (state_declaration
+    (identifier)
+    (state_body)))
+
+==================================================
+Use
+==================================================
+
+use './util.js' {
+  log,
+  check
+}
+
+---
+
+(program
+  (use_declaration
+    (string)
+    (import_list
+      (identifier)
+      (identifier))))
+
+==================================================
+Named actions and guards
+==================================================
+
+action log = :log
+action save = assign(user, :pluck)
+action make = assign(child, spawn(other))
+action tell = send(child, ping)
+guard ok = check
+
+---
+
+(program
+  (action_declaration
+    (identifier)
+    (symbol))
+  (action_declaration
+    (identifier)
+    (assign
+      (key)
+      (symbol)))
+  (action_declaration
+    (identifier)
+    (assign
+      (key)
+      (spawn
+        (identifier))))
+  (action_declaration
+    (identifier)
+    (send
+      (identifier)
+      (event)))
+  (guard_declaration
+    (identifier)
+    (identifier)))
+
+==================================================
+Chained steps: guards, actions, assigns and a send
+==================================================
+
+machine m {
+  state idle {
+    go => ok => guard(:inline) => action(log) => assign(a, :b) => assign(c) => send(child, ping) => busy
+  }
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (identifier)
+            (guard
+              (symbol))
+            (action
+              (identifier))
+            (assign
+              (key)
+              (symbol))
+            (assign
+              (key))
+            (send
+              (identifier)
+              (event))
+            (identifier)))))))
+
+==================================================
+A transition without a target
+==================================================
+
+state idle {
+  set => assign(n)
+}
+
+---
+
+(program
+  (state_declaration
+    (identifier)
+    (state_body
+      (transition
+        (event)
+        (assign
+          (key))))))
+
+==================================================
+Immediate transitions
+==================================================
+
+state check {
+  => guard(:ready) => go
+  => wait
+}
+
+---
+
+(program
+  (state_declaration
+    (identifier)
+    (state_body
+      (immediate_transition
+        (guard
+          (symbol))
+        (identifier))
+      (immediate_transition
+        (identifier)))))
+
+==================================================
+An immediate transition after a comment and a blank line
+==================================================
+
+state check {
+  go => wait // wait first
+
+  => wait
+}
+
+---
+
+(program
+  (state_declaration
+    (identifier)
+    (state_body
+      (transition
+        (event)
+        (identifier))
+      (comment)
+      (immediate_transition
+        (identifier)))))
+
+==================================================
+Delays: milliseconds, a timeframe, a function, a symbol
+==================================================
+
+state light {
+  delay(500) => red
+  delay(2s) => red
+  delay(calc) => red
+  delay(:named) => red
+}
+
+---
+
+(program
+  (state_declaration
+    (identifier)
+    (state_body
+      (transition
+        (delay
+          (number))
+        (identifier))
+      (transition
+        (delay
+          (number))
+        (identifier))
+      (transition
+        (delay
+          (identifier))
+        (identifier))
+      (transition
+        (delay
+          (symbol))
+        (identifier)))))
+
+==================================================
+on() for an event named like a keyword
+==================================================
+
+state idle {
+  on(delay) => idle
+  on(purchase) => idle
+}
+
+---
+
+(program
+  (state_declaration
+    (identifier)
+    (state_body
+      (transition
+        (on_event
+          (event))
+        (identifier))
+      (transition
+        (on_event
+          (event))
+        (identifier)))))
+
+==================================================
+@entry and @exit
+==================================================
+
+state busy {
+  @entry => log => action(:enter) => assign(x, :y)
+  @exit => action(log)
+}
+
+---
+
+(program
+  (state_declaration
+    (identifier)
+    (state_body
+      (transition
+        (lifecycle)
+        (identifier)
+        (action
+          (symbol))
+        (assign
+          (key)
+          (symbol)))
+      (transition
+        (lifecycle)
+        (action
+          (identifier))))))
+
+==================================================
+A block transition over several lines
+==================================================
+
+state start {
+  go => {
+    canGo =>
+      sureCanGo =>
+      end
+  }
+}
+
+---
+
+(program
+  (state_declaration
+    (identifier)
+    (state_body
+      (transition
+        (event)
+        (transition_block
+          (identifier)
+          (identifier)
+          (identifier))))))
+
+==================================================
+Invoke
+==================================================
+
+state loading {
+  invoke(getUsers) {
+    done => assign(users) => ready
+    error => failed
+  }
+}
+
+---
+
+(program
+  (state_declaration
+    (identifier)
+    (state_body
+      (invoke
+        (identifier)
+        (invoke_body
+          (transition
+            (event)
+            (assign
+              (key))
+            (identifier))
+          (transition
+            (event)
+            (identifier)))))))
+
+==================================================
+A machine nested in a state, and a dotted target
+==================================================
+
+state idle {
+  machine idling {
+    initial state ok {}
+    state errored {}
+  }
+}
+
+state fetching {
+  fail => idle.errored
+}
+
+---
+
+(program
+  (state_declaration
+    (identifier)
+    (state_body
+      (machine_declaration
+        (identifier)
+        (machine_body
+          (state_declaration
+            (identifier)
+            (state_body))
+          (state_declaration
+            (identifier)
+            (state_body))))))
+  (state_declaration
+    (identifier)
+    (state_body
+      (transition
+        (event)
+        (target
+          (identifier)
+          (identifier))))))
+
+==================================================
+Comments
+==================================================
+
+// A line comment.
+/* A block
+   comment. */
+state one {}
+
+---
+
+(program
+  (comment)
+  (comment)
+  (state_declaration
+    (identifier)
+    (state_body)))

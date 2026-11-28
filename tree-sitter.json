@@ -1,0 +1,21 @@
+{
+  "grammars": [
+    {
+      "name": "lucy",
+      "camelcase": "Lucy",
+      "scope": "source.lucy",
+      "path": ".",
+      "file-types": ["lucy"],
+      "injection-regex": "^lucy$",
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "BSD-2-Clause",
+    "description": "Lucy grammar for tree-sitter",
+    "authors": [{ "name": "Matthew Phillips" }],
+    "links": { "repository": "https://github.com/lucydsl/tree-sitter-lucy" }
+  }
+}
