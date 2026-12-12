@@ -13,6 +13,10 @@ in `src/scanner.c` tells it from the `=>` that continues a transition.
 `queries/` has highlights, injections, indents and textobjects, in Helix's
 capture names.
 
+A view's markup is injected as HTML: the pieces between its `{key}` and
+`{part(name)}` values are parsed as one HTML document, and the values are
+highlighted as Lucy.
+
 ## Helix
 
 Until Lucy is in Helix itself, add it to `~/.config/helix/languages.toml`:
@@ -51,4 +55,4 @@ npm install
 npm test   # generates the parser and runs test/corpus
 ```
 
-The corpus started from lezer-lucy's tests.
+The corpus started from lezer-lucy's tests, with views added.

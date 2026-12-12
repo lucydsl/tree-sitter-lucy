@@ -1,0 +1,90 @@
+==================================================
+A view in a machine, with text, attributes and a part
+==================================================
+
+machine greeter {
+  initial state idle {
+    rename => assign(name)
+  }
+
+  view {
+    <p class="greeting">Hello {name}</p>
+    <input value={name} on:input={rename}>
+    {part(status)}
+  }
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (assign
+              (key)))))
+      (view
+        (view_content
+          (markup)
+          (view_value
+            (key))
+          (markup)
+          (view_value
+            (key))
+          (markup)
+          (view_value
+            (key))
+          (markup)
+          (view_value
+            (identifier))
+          (markup))))))
+
+==================================================
+A part of the view in a state
+==================================================
+
+machine form {
+  state saving {
+    done => editing
+    view(status) {
+      <p>Saving…</p>
+    }
+  }
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (identifier))
+          (view
+            (identifier)
+            (view_content
+              (markup))))))))
+
+==================================================
+An empty view
+==================================================
+
+machine empty {
+  view {}
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (view))))
