@@ -1,0 +1,247 @@
+==================================================
+Literals wherever a value goes
+==================================================
+
+machine session {
+  initial state introducing {
+    @entry => assign(state, '–') => assign(done, false) => assign(count, 0)
+    => ready
+  }
+
+  state ready {
+    half => assign(ratio, 0.5) => assign(offset, -2)
+    clear => assign(user, null) => assign(note, 'it\'s "quoted"\n')
+    yes => assign(done, true)
+    make => assign(counter, spawn(counter) {
+      label = "Clicks"
+      step = 2
+    })
+    tell => send(parent, told, 'hello')
+  }
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (lifecycle)
+            (assign
+              (key)
+              (string))
+            (assign
+              (key)
+              (boolean))
+            (assign
+              (key)
+              (number)))
+          (immediate_transition
+            (identifier))))
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (assign
+              (key)
+              (number))
+            (assign
+              (key)
+              (number)))
+          (transition
+            (event)
+            (assign
+              (key)
+              (null))
+            (assign
+              (key)
+              (string)))
+          (transition
+            (event)
+            (assign
+              (key)
+              (boolean)))
+          (transition
+            (event)
+            (assign
+              (key)
+              (spawn
+                (identifier)
+                (spawn_body
+                  (spawn_input
+                    (key)
+                    (string))
+                  (spawn_input
+                    (key)
+                    (number))))))
+          (transition
+            (event)
+            (send
+              (identifier)
+              (event)
+              (string))))))))
+
+==================================================
+Paths of any depth, and ! in guards
+==================================================
+
+machine session {
+  initial state idle {
+    login => guard(event.data.ok) => assign(name, event.data.user.name) => active
+    login => guard(!event.data.ok) => idle
+  }
+
+  state active {
+    rename => guard(!locked) => assign(copy, context.user.name) => active
+    report => send(parent, reported, context.user.name)
+  }
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (guard
+              (member
+                (identifier)
+                (property)
+                (property)))
+            (assign
+              (key)
+              (member
+                (identifier)
+                (property)
+                (property)
+                (property)))
+            (identifier))
+          (transition
+            (event)
+            (guard
+              (not
+                (member
+                  (identifier)
+                  (property)
+                  (property))))
+            (identifier))))
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (guard
+              (not
+                (identifier)))
+            (assign
+              (key)
+              (member
+                (identifier)
+                (property)
+                (property)))
+            (identifier))
+          (transition
+            (event)
+            (send
+              (identifier)
+              (event)
+              (member
+                (identifier)
+                (property)
+                (property)))))))))
+
+==================================================
+Inputs with defaults
+==================================================
+
+machine timer {
+  input label(string) = 'Untitled'
+  input seconds = 60
+  input running = false
+  input owner
+
+  initial state idle {}
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (input_declaration
+        (identifier)
+        (type)
+        (string))
+      (input_declaration
+        (identifier)
+        (number))
+      (input_declaration
+        (identifier)
+        (boolean))
+      (input_declaration
+        (identifier))
+      (state_declaration
+        (identifier)
+        (state_body)))))
+
+==================================================
+Literals, paths and ! in a view
+==================================================
+
+machine timer {
+  view {
+    <h1 title={'Say "hi"'} data-size={3} open={true}>{label}{' '}{null}</h1>
+    <p hidden={!running}>{user.name}, {items.length} items</p>
+  }
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (view
+        (view_content
+          (markup)
+          (view_value
+            (string))
+          (markup)
+          (view_value
+            (number))
+          (markup)
+          (view_value
+            (boolean))
+          (markup)
+          (view_value
+            (key))
+          (view_value
+            (string))
+          (view_value
+            (null))
+          (markup)
+          (view_value
+            (not
+              (identifier)))
+          (markup)
+          (view_value
+            (member
+              (identifier)
+              (property)))
+          (markup)
+          (view_value
+            (member
+              (identifier)
+              (property)))
+          (markup))))))
