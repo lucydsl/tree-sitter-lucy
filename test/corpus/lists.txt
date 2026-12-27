@@ -138,3 +138,128 @@ machine todoItem {
       (state_declaration
         (identifier)
         (state_body)))))
+
+==================================================
+Clearing, trimming, and a list from an array
+==================================================
+
+use './host.js' { linesOf }
+
+machine screen {
+  action wipe = clear(lines)
+
+  initial state ready {
+    print => append(lines, each(event.data, spawn(line) {
+      text = item.text
+      kind = item.style.kind
+      screen = self
+    })) => trim(lines, 100)
+    load => clear(lines) => append(lines, each(linesOf, spawn(line) {
+      text = item
+    }))
+    fill => append(lines, each(:linesOf, spawn(line)))
+    reset => wipe
+  }
+}
+
+---
+
+(program
+  (use_declaration
+    (string)
+    (import_list
+      (identifier)))
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (action_declaration
+        (identifier)
+        (clear
+          (key)))
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (append
+              (key)
+              (each
+                (member
+                  (identifier)
+                  (property))
+                (spawn
+                  (identifier)
+                  (spawn_body
+                    (spawn_input
+                      (key)
+                      (member
+                        (identifier)
+                        (property)))
+                    (spawn_input
+                      (key)
+                      (member
+                        (identifier)
+                        (property)
+                        (property)))
+                    (spawn_input
+                      (key)
+                      (identifier))))))
+            (trim
+              (key)
+              (number)))
+          (transition
+            (event)
+            (clear
+              (key))
+            (append
+              (key)
+              (each
+                (identifier)
+                (spawn
+                  (identifier)
+                  (spawn_body
+                    (spawn_input
+                      (key)
+                      (identifier)))))))
+          (transition
+            (event)
+            (append
+              (key)
+              (each
+                (symbol)
+                (spawn
+                  (identifier)))))
+          (transition
+            (event)
+            (identifier)))))))
+
+==================================================
+`clear` and `trim` are still names of events
+==================================================
+
+machine log {
+  initial state ready {
+    clear => clear(entries) => ready
+    trim => trim(entries, 10)
+  }
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (clear
+              (key))
+            (identifier))
+          (transition
+            (event)
+            (trim
+              (key)
+              (number))))))))

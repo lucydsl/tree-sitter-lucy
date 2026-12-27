@@ -4,6 +4,8 @@
 (comment) @comment
 (string) @string
 (number) @constant.numeric
+(boolean) @constant.builtin.boolean
+(null) @constant.builtin
 (symbol) @string.special.symbol
 (lifecycle) @attribute
 
@@ -40,6 +42,9 @@
   "spawn"
   "append"
   "remove"
+  "clear"
+  "trim"
+  "each"
   "invoke"
   "delay"
   "on"
@@ -54,18 +59,21 @@
 
 ; Values
 ((identifier) @variable.builtin
-  (#match? @variable.builtin "^(self|parent)$"))
+  (#match? @variable.builtin "^(self|parent|item)$"))
+(view_value (member object: (identifier) @variable.other.member))
 (member object: (identifier) @variable.builtin)
+(not operand: (identifier) @variable.other.member)
 (property) @variable.other.member
 (key) @variable.other.member
 (view part: (identifier) @type)
 
 (identifier) @variable
 
-; View values: {key}, {part(name)}
+; View values: {key}, {user.name}, {!running}, {'text'}, {part(name)}
 (view_value ["{" "}"] @punctuation.special)
 
 "=>" @operator
+"!" @operator
 "=" @operator
 ["(" ")" "{" "}"] @punctuation.bracket
 ["," "."] @punctuation.delimiter

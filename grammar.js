@@ -56,8 +56,13 @@ module.exports = grammar({
     // event name, event name(Type)
     event_declaration: $ => seq('event', field('name', $.identifier), optional($._type_annotation)),
 
-    // input name, input name(Type)
-    input_declaration: $ => seq('input', field('name', $.identifier), optional($._type_annotation)),
+    // input name, input name(Type), input label(string) = 'Untitled'
+    input_declaration: $ => seq(
+      'input',
+      field('name', $.identifier),
+      optional($._type_annotation),
+      optional(seq('=', field('default', $._literal))),
+    ),
 
     _type_annotation: $ => seq('(', field('type', alias($.identifier, $.type)), ')'),
 
@@ -88,6 +93,8 @@ module.exports = grammar({
       $.send,
       $.append,
       $.remove,
+      $.clear,
+      $.trim,
     ))),
 
     guard_declaration: $ => seq('guard', field('name', $.identifier), '=', field('value', $._reference)),
@@ -128,6 +135,8 @@ module.exports = grammar({
       $.send,
       $.append,
       $.remove,
+      $.clear,
+      $.trim,
       $.identifier,
       $.target,
       $.transition_block,
@@ -139,13 +148,14 @@ module.exports = grammar({
     // A nested state: red.walk
     target: $ => seq($.identifier, repeat1(seq('.', $.identifier))),
 
-    guard: $ => seq('guard', '(', $._reference, ')'),
+    // guard(:ok), guard(done), guard(event.data.ok), guard(!done)
+    guard: $ => seq('guard', '(', choice($._reference, $.member, $.not), ')'),
 
     action: $ => seq('action', '(', $._reference, ')'),
 
-    // assign(key), assign(key, fn), assign(key, spawn(x))
+    // assign(key), assign(key, fn), assign(key, 'text'), assign(key, spawn(x))
     assign: $ => seq('assign', '(', field('key', alias($.identifier, $.key)),
-      optional(seq(',', field('value', choice($._reference, $.spawn)))), ')'),
+      optional(seq(',', field('value', choice($._value, $.spawn)))), ')'),
 
     spawn: $ => seq('spawn', '(', field('target', $._reference), ')', optional(field('body', $.spawn_body))),
 
@@ -158,11 +168,21 @@ module.exports = grammar({
     // :save = save
     spawn_symbol: $ => seq(field('name', $.symbol), '=', field('value', $._reference)),
 
-    // append(todos, spawn(todoItem))
-    append: $ => seq('append', '(', field('key', alias($.identifier, $.key)), ',', $.spawn, ')'),
+    // append(todos, spawn(todoItem)), append(todos, each(event.data, spawn(todoItem)))
+    append: $ => seq('append', '(', field('key', alias($.identifier, $.key)), ',', choice($.spawn, $.each), ')'),
+
+    // each(context.items, spawn(row) { text = item.text }): a machine per
+    // element of an array.
+    each: $ => seq('each', '(', field('source', choice($.member, $._reference)), ',', $.spawn, ')'),
 
     // remove(todos, event.data)
     remove: $ => seq('remove', '(', field('key', alias($.identifier, $.key)), ',', $.member, ')'),
+
+    // clear(todos)
+    clear: $ => seq('clear', '(', field('key', alias($.identifier, $.key)), ')'),
+
+    // trim(log, 200)
+    trim: $ => seq('trim', '(', field('key', alias($.identifier, $.key)), ',', field('count', $.number), ')'),
 
     // send(actor, event), send(parent, removed, self)
     send: $ => seq('send', '(',
@@ -171,10 +191,23 @@ module.exports = grammar({
       optional(seq(',', field('data', $._value))),
       ')'),
 
-    // event.data, context.key
-    member: $ => seq(field('object', $.identifier), '.', field('property', alias($.identifier, $.property))),
+    // event.data, context.key, event.data.user.name, item.text
+    member: $ => seq(
+      field('object', $.identifier),
+      repeat1(seq('.', field('property', alias($.identifier, $.property)))),
+    ),
 
-    _value: $ => choice($.member, $._reference),
+    // !done, !event.data.ok: the one operator, in guards and view values.
+    not: $ => seq('!', field('operand', choice($.identifier, $.member))),
+
+    // A value is named, never computed: a literal, a path, or a reference.
+    _value: $ => choice($._literal, $.member, $._reference),
+
+    _literal: $ => choice($.string, $.number, $.boolean, $.null),
+
+    boolean: $ => choice('true', 'false'),
+
+    null: $ => 'null',
 
     _reference: $ => choice($.identifier, $.symbol),
 
@@ -194,9 +227,12 @@ module.exports = grammar({
 
     markup: $ => /[^{}]+/,
 
-    // {key}, {part(name)}
+    // {key}, {user.name}, {!running}, {'text'}, {part(name)}
     view_value: $ => seq('{', choice(
       field('key', alias($.identifier, $.key)),
+      $.member,
+      $.not,
+      $._literal,
       seq('part', '(', field('part', $.identifier), ')'),
     ), '}'),
 
@@ -206,8 +242,8 @@ module.exports = grammar({
 
     symbol: $ => /:[a-zA-Z_$][a-zA-Z0-9_$]*/,
 
-    // 200, 2s, 1m
-    number: $ => /\d+[sm]*/,
+    // 200, 2s, 1m, -1, 2.5
+    number: $ => /-?\d+(\.\d+)?[sm]*/,
 
     string: $ => choice(
       seq('"', optional(token.immediate(/([^"\\\n]|\\.)+/)), '"'),
