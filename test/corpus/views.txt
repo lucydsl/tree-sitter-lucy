@@ -88,3 +88,50 @@ machine empty {
     (identifier)
     (machine_body
       (view))))
+
+==================================================
+Mixed attributes: bindings in a quoted attribute's text
+==================================================
+
+machine cell {
+  view {
+    <div class="cell cell--{status} {focus}" title="{'{'}x{'}'}">
+      <a href="/u/{user.id}?tab={tab}">{user.name}</a>
+    </div>
+  }
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (view
+        (view_content
+          (markup)
+          (view_value
+            (key))
+          (markup)
+          (view_value
+            (key))
+          (markup)
+          (view_value
+            (string))
+          (markup)
+          (view_value
+            (string))
+          (markup)
+          (view_value
+            (member
+              (identifier)
+              (property)))
+          (markup)
+          (view_value
+            (key))
+          (markup)
+          (view_value
+            (member
+              (identifier)
+              (property)))
+          (markup))))))

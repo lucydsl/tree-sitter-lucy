@@ -8,7 +8,8 @@
  * Lucy is line-based in one place: a line that starts with `=>` is an
  * immediate transition, not more of the transition on the line before.
  * The external scanner (src/scanner.c) makes that `=>` a token of its own,
- * _immediate_arrow.
+ * _immediate_arrow. It also makes `stop` a keyword only before a `(`, as
+ * liblucy does, so a state called stop is still a target: _stop_keyword.
  */
 
 /// <reference types="tree-sitter-cli/dsl" />
@@ -24,7 +25,7 @@ module.exports = grammar({
 
   extras: $ => [/\s/, $.comment],
 
-  externals: $ => [$._immediate_arrow],
+  externals: $ => [$._immediate_arrow, $._stop_keyword],
 
   word: $ => $.identifier,
 
@@ -95,6 +96,7 @@ module.exports = grammar({
       $.remove,
       $.clear,
       $.trim,
+      $.stop,
     ))),
 
     guard_declaration: $ => seq('guard', field('name', $.identifier), '=', field('value', $._reference)),
@@ -137,6 +139,7 @@ module.exports = grammar({
       $.remove,
       $.clear,
       $.trim,
+      $.stop,
       $.identifier,
       $.target,
       $.transition_block,
@@ -183,6 +186,10 @@ module.exports = grammar({
 
     // trim(log, 200)
     trim: $ => seq('trim', '(', field('key', alias($.identifier, $.key)), ',', field('count', $.number), ')'),
+
+    // stop(link): stops the machine a key holds. `stop` is the keyword only
+    // before a `(`; the external scanner tells.
+    stop: $ => seq(alias($._stop_keyword, 'stop'), '(', field('key', alias($.identifier, $.key)), ')'),
 
     // send(actor, event), send(parent, removed, self)
     send: $ => seq('send', '(',
