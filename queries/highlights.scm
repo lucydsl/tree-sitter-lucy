@@ -44,6 +44,7 @@
   "remove"
   "clear"
   "trim"
+  "stop"
   "each"
   "invoke"
   "delay"

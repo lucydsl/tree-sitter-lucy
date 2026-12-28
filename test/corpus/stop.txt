@@ -1,0 +1,54 @@
+==================================================
+stop(key) as a step and as a named action, and a state called stop
+==================================================
+
+machine console {
+  action halt = stop(external)
+
+  initial state running {
+    exit => stop(link) => idle
+    @exit => stop (link)
+  }
+
+  state idle {
+    halt => stop
+    stop => running
+  }
+
+  state stop {}
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (action_declaration
+        (identifier)
+        (stop
+          (key)))
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (stop
+              (key))
+            (identifier))
+          (transition
+            (lifecycle)
+            (stop
+              (key)))))
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (identifier))
+          (transition
+            (event)
+            (identifier))))
+      (state_declaration
+        (identifier)
+        (state_body)))))
