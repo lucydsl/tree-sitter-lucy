@@ -135,3 +135,41 @@ machine cell {
               (identifier)
               (property)))
           (markup))))))
+
+==================================================
+set:html and ref: (liblucy 0.15), and other prefixes
+==================================================
+
+machine cell {
+  view {
+    <pre class="code" set:html={code}></pre>
+    <div set:html={output.html}></div>
+    <textarea ref:editor value={text}></textarea>
+    <svg ref:diagram><use xlink:href="#icon"></use></svg>
+    <button ref:go on:click={reset} xml:lang="en">reset</button>
+  }
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (view
+        (view_content
+          (markup)
+          (view_value
+            (key))
+          (markup)
+          (view_value
+            (member
+              (identifier)
+              (property)))
+          (markup)
+          (view_value
+            (key))
+          (markup)
+          (view_value
+            (key))
+          (markup))))))
