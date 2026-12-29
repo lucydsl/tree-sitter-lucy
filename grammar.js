@@ -9,7 +9,8 @@
  * immediate transition, not more of the transition on the line before.
  * The external scanner (src/scanner.c) makes that `=>` a token of its own,
  * _immediate_arrow. It also makes `stop` a keyword only before a `(`, as
- * liblucy does, so a state called stop is still a target: _stop_keyword.
+ * liblucy does, so a state called stop is still a target: _stop_keyword;
+ * and `is` the same way: _is_keyword.
  */
 
 /// <reference types="tree-sitter-cli/dsl" />
@@ -25,7 +26,7 @@ module.exports = grammar({
 
   extras: $ => [/\s/, $.comment],
 
-  externals: $ => [$._immediate_arrow, $._stop_keyword],
+  externals: $ => [$._immediate_arrow, $._stop_keyword, $._is_keyword],
 
   word: $ => $.identifier,
 
@@ -151,8 +152,19 @@ module.exports = grammar({
     // A nested state: red.walk
     target: $ => seq($.identifier, repeat1(seq('.', $.identifier))),
 
-    // guard(:ok), guard(done), guard(event.data.ok), guard(!done)
-    guard: $ => seq('guard', '(', choice($._reference, $.member, $.not), ')'),
+    // guard(:ok), guard(done), guard(event.data.ok), guard(!done),
+    // guard(is(tabs, js))
+    guard: $ => seq('guard', '(', choice($._reference, $.member, $.not, $.is), ')'),
+
+    // is(js), is(live.compiling), is(tabs, js): true while the machine, or
+    // the machine kept in a key, is in the state. `is` is the keyword only
+    // before a `(`; the external scanner tells.
+    is: $ => seq(
+      alias($._is_keyword, 'is'), '(',
+      optional(seq(field('key', alias($.identifier, $.key)), ',')),
+      field('state', choice($.identifier, $.target)),
+      ')',
+    ),
 
     action: $ => seq('action', '(', $._reference, ')'),
 
@@ -204,8 +216,9 @@ module.exports = grammar({
       repeat1(seq('.', field('property', alias($.identifier, $.property)))),
     ),
 
-    // !done, !event.data.ok: the one operator, in guards and view values.
-    not: $ => seq('!', field('operand', choice($.identifier, $.member))),
+    // !done, !event.data.ok, !is(js): the one operator, in guards and view
+    // values.
+    not: $ => seq('!', field('operand', choice($.identifier, $.member, $.is))),
 
     // A value is named, never computed: a literal, a path, or a reference.
     _value: $ => choice($._literal, $.member, $._reference),
@@ -234,11 +247,12 @@ module.exports = grammar({
 
     markup: $ => /[^{}]+/,
 
-    // {key}, {user.name}, {!running}, {'text'}, {part(name)}
+    // {key}, {user.name}, {!running}, {is(js)}, {'text'}, {part(name)}
     view_value: $ => seq('{', choice(
       field('key', alias($.identifier, $.key)),
       $.member,
       $.not,
+      $.is,
       $._literal,
       seq('part', '(', field('part', $.identifier), ')'),
     ), '}'),

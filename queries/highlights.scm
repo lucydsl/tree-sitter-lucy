@@ -45,6 +45,7 @@
   "clear"
   "trim"
   "stop"
+  "is"
   "each"
   "invoke"
   "delay"
@@ -64,13 +65,15 @@
 (view_value (member object: (identifier) @variable.other.member))
 (member object: (identifier) @variable.builtin)
 (not operand: (identifier) @variable.other.member)
+(is key: (key) @variable.other.member)
+(is state: (identifier) @type)
 (property) @variable.other.member
 (key) @variable.other.member
 (view part: (identifier) @type)
 
 (identifier) @variable
 
-; View values: {key}, {user.name}, {!running}, {'text'}, {part(name)}
+; View values: {key}, {user.name}, {!running}, {is(js)}, {'text'}, {part(name)}
 (view_value ["{" "}"] @punctuation.special)
 
 "=>" @operator
