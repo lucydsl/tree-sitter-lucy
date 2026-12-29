@@ -892,8 +892,81 @@
             {
               "type": "SYMBOL",
               "name": "not"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "is"
             }
           ]
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "is": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_is_keyword"
+          },
+          "named": false,
+          "value": "is"
+        },
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "key",
+                  "content": {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "identifier"
+                    },
+                    "named": true,
+                    "value": "key"
+                  }
+                },
+                {
+                  "type": "STRING",
+                  "value": ","
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "FIELD",
+          "name": "state",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "identifier"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "target"
+              }
+            ]
+          }
         },
         {
           "type": "STRING",
@@ -1470,6 +1543,10 @@
               {
                 "type": "SYMBOL",
                 "name": "member"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "is"
               }
             ]
           }
@@ -1659,6 +1736,10 @@
             },
             {
               "type": "SYMBOL",
+              "name": "is"
+            },
+            {
+              "type": "SYMBOL",
               "name": "_literal"
             },
             {
@@ -1826,6 +1907,10 @@
     {
       "type": "SYMBOL",
       "name": "_stop_keyword"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_is_keyword"
     }
   ],
   "inline": [],

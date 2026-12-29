@@ -1,0 +1,70 @@
+==================================================
+is(state) and is(key, state) in guards and view values, and a state and an event called is
+==================================================
+
+machine page {
+  initial state idle {
+    run => guard(is(tabs, js)) => guard(!is(live.compiling)) => running
+    go => guard(is (idle)) => is
+    is => idle
+  }
+
+  state is {}
+
+  view {
+    <button aria-selected={is(idle)}>{is(idle)}</button>
+    <pre hidden={!is(files, lucy)}></pre>
+  }
+}
+
+---
+
+(program
+  (machine_declaration
+    (identifier)
+    (machine_body
+      (state_declaration
+        (identifier)
+        (state_body
+          (transition
+            (event)
+            (guard
+              (is
+                (key)
+                (identifier)))
+            (guard
+              (not
+                (is
+                  (target
+                    (identifier)
+                    (identifier)))))
+            (identifier))
+          (transition
+            (event)
+            (guard
+              (is
+                (identifier)))
+            (identifier))
+          (transition
+            (event)
+            (identifier))))
+      (state_declaration
+        (identifier)
+        (state_body))
+      (view
+        (view_content
+          (markup)
+          (view_value
+            (is
+              (identifier)))
+          (markup)
+          (view_value
+            (is
+              (identifier)))
+          (markup)
+          (view_value
+            (not
+              (is
+                (key)
+                (identifier))))
+          (markup))))))

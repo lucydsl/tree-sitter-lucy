@@ -278,6 +278,10 @@
           "named": true
         },
         {
+          "type": "is",
+          "named": true
+        },
+        {
           "type": "member",
           "named": true
         },
@@ -498,6 +502,36 @@
     }
   },
   {
+    "type": "is",
+    "named": true,
+    "fields": {
+      "key": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "key",
+            "named": true
+          }
+        ]
+      },
+      "state": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "target",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "machine_body",
     "named": true,
     "fields": {},
@@ -594,6 +628,10 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "is",
             "named": true
           },
           {
@@ -1246,6 +1284,10 @@
           "named": true
         },
         {
+          "type": "is",
+          "named": true
+        },
+        {
           "type": "member",
           "named": true
         },
@@ -1367,6 +1409,10 @@
   },
   {
     "type": "invoke",
+    "named": false
+  },
+  {
+    "type": "is",
     "named": false
   },
   {
